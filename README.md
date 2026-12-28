@@ -138,13 +138,18 @@ const { data: users } = await useFetch('/api/users')
 
 | Property     | Type               | Default  | Description                                          |
 | :----------- | :----------------- | :------- | :--------------------------------------------------- |
-| `data`       | `unknown[]`        | `[]`     | The data array to display (Alias: `dataTableProps`). |
-| `columns`    | `Column[]`         | `[]`     | Column definitions (Alias: `columnsProps`).          |
-| `options`    | `DataTableOptions` | `{}`     | Advanced DataTables configuration overrides.         |
-| `loading`    | `boolean`          | `false`  | Shows a beautiful animated loading overlay.          |
-| `responsive` | `boolean`          | `false`  | Enables DataTables Responsive extension.             |
-| `scrollY`    | `string \| number` | `'65vh'` | Sets the vertical scroll height.                     |
-| `tableClass` | `string`           | `''`     | Custom CSS class for the `<table>` element.          |
+| `data`         | `unknown[]`        | `[]`     | The data array to display. (Alias: `dataTableProps`) |
+| `dataTableProps`| `unknown[]`       | `[]`     | Alias for `data`. Used if `data` is empty/undefined. |
+| `columns`      | `Column[]`         | `[]`     | Column definitions. (Alias: `columnsProps`)          |
+| `columnsProps` | `Column[]`         | `[]`     | Alias for `columns`. Used if `columns` is empty.     |
+| `options`      | `DataTableOptions` | `{}`     | Advanced DataTables configuration overrides.         |
+| `loading`      | `boolean`          | `false`  | Shows a beautiful animated loading overlay.          |
+| `responsive`   | `boolean`          | `false`  | Enables DataTables Responsive extension.             |
+| `scrollY`      | `string \| number` | `'65vh'` | Sets the vertical scroll height.                     |
+| `scrollX`      | `boolean`          | `true`   | Enables horizontal scroll (disabled if `responsive`).|
+| `wrapperClass` | `string`           | `''`     | Custom CSS class for the wrapper `<div>`.            |
+| `tableClass`   | `string`           | `''`     | Custom CSS class for the `<table>` element.          |
+| `loadingText`  | `string`           | `'Memuat data...'` | Custom text shown in the loading overlay. |
 
 ### Events
 
@@ -155,6 +160,12 @@ const { data: users } = await useFetch('/api/users')
 | `@select` | `(items, type)`   | Fired when rows are selected (requires `select: true`).   |
 | `@error`  | `(err: Error)`    | Fired if initialization fails.                            |
 
+### Slot
+
+| Slot     | Description                                               |
+|----------|-----------------------------------------------------------|
+| `default`| Content injected inside the table (client render) and into the `<tbody>` during SSR fallback. Useful for custom row templates or action buttons. |
+
 ### Exposed Methods (Template Ref)
 
 Access these by adding a `ref` to your component:
@@ -163,9 +174,10 @@ Access these by adding a `ref` to your component:
 const table = ref<InstanceType<typeof MainDataTable>>()
 
 // Methods
-table.value?.getInstance() // Get raw DataTables API instance
-table.value?.reload() // Reload AJAX data (if using server-side)
-table.value?.adjustColumns() // recalculate column widths
+table.value?.getInstance()    // Get raw DataTables API instance
+table.value?.reload()         // Reload AJAX data (server-side mode only)
+table.value?.redraw()         // Clear & redraw the table
+table.value?.adjustColumns()  // Recalculate column widths
 ```
 
 ---

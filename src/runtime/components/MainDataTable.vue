@@ -205,10 +205,25 @@ watch(
 defineExpose({
   /** Dapatkan DataTables instance untuk akses API langsung */
   getInstance: (): Api<any> | null => dtInstance,
-  /** Reload data secara manual */
-  reload: () => {
+  /** Reload data secara manual (server-side ajax atau client-side data) */
+  reload: async () => {
     if (!dtInstance) return;
-    dtInstance.ajax?.reload(undefined, false);
+    await nextTick();
+
+    // Server-side mode: reload via ajax
+    if (dtInstance.ajax) {
+      dtInstance.ajax.reload(undefined, false);
+      return;
+    }
+
+    // Client-side mode: clear & re-add current internal data
+    dtInstance.clear();
+    const currentData = internalData.value;
+    if (Array.isArray(currentData) && currentData.length > 0) {
+      dtInstance.rows.add(currentData);
+    }
+    dtInstance.draw(false);
+    dtInstance.columns.adjust();
   },
   /** Clear & redraw tabel */
   redraw: () => {
