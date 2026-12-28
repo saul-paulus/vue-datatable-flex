@@ -166,6 +166,41 @@ const { data: users } = await useFetch('/api/users')
 |----------|-----------------------------------------------------------|
 | `default`| Content injected inside the table (client render) and into the `<tbody>` during SSR fallback. Useful for custom row templates or action buttons. |
 
+#### Contoh: Tombol Aksi via Slot
+
+```vue
+<template>
+  <MainDataTable :data="users" :columns="columns" @ready="onReady">
+    <template #default>
+      <!-- Konten slot disisipkan ke dalam tabel -->
+      <!-- Gunakan untuk tombol aksi, detail row, atau konten tambahan -->
+    </template>
+  </MainDataTable>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+
+const columns = [
+  { data: 'id', title: 'ID' },
+  { data: 'name', title: 'Nama' },
+  { data: 'action', title: 'Aksi', orderable: false, searchable: false }
+]
+
+const users = ref([
+  { id: 1, name: 'Ahmad' },
+  { id: 2, name: 'Budi' }
+])
+
+const onReady = (dt: any) => {
+  // Tombol aksi bisa juga di-render lewat kolom `render` atau slot
+  console.log('DataTable siap:', dt)
+}
+</script>
+```
+
+> **Catatan:** Karena DataTables mengelola baris secara internal melalui prop `data`, slot paling cocok untuk konten tambahan di luar baris data (mis. tombol aksi di luar tabel, atau menyisipkan elemen ke dalam wrapper DataTables). Untuk menyesuaikan tampilan tiap baris, gunakan properti `render` pada definisi `Column`.
+
 ### Exposed Methods (Template Ref)
 
 Access these by adding a `ref` to your component:
