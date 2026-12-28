@@ -113,7 +113,6 @@ export const defaultOptions: DataTableOptions = {
   ordering: true,
   searching: true,
   info: true,
-  fixedHeader: true,
   language: {
     search: '_INPUT_',
     searchPlaceholder: 'Cari data...',

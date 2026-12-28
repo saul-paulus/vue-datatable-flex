@@ -13,7 +13,7 @@ export default defineConfig({
     dts({
       // Hanya generate DTS untuk types & plugin, bukan .vue component
       // (DTS dari .vue menyebabkan error TS4058 karena tipe internal datatables)
-      include: ['src/index.ts', 'src/types/**', 'src/plugin.ts', 'src/nuxt.ts', 'src/runtime/**'],
+      include: ['src/index.ts', 'src/runtime/types/**', 'src/plugin.ts', 'src/nuxt.ts', 'src/runtime/**'],
       exclude: ['src/nuxt.ts.ignore', 'src/**/__tests__/**'],
       outDir: 'dist/types',
       tsconfigPath: './tsconfig.app.json',
