@@ -1,6 +1,9 @@
 <script setup lang="ts">
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+
+// DataTables.net menggunakan API yang sangat dinamis (any is unavoidable di beberapa titik).
+// Penggunaan any di bawah ini dibatasi hanya pada interaksi dengan instance DataTables
+// yang tipe-nya tidak dapat ditentukan secara statis oleh definisi tipe resmi.
 import DataTableSource from "datatables.net-vue3";
 import DataTablesLib from "datatables.net-bs5";
 import "datatables.net-responsive-bs5";
@@ -11,6 +14,7 @@ import type { Column, DataTableOptions } from "../types/index";
 import { defaultOptions } from "../types/index";
 
 // Datatables.net component: casting to any avoids leaky types (TS4058 / JQueryDataTables)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const DataTableComponent = DataTableSource as any;
 
 const isMounted = ref(false);
@@ -96,8 +100,10 @@ const emit = defineEmits<{
 //  Refs (datatables API requires any)
 // ===================================================
 const containerRef = ref<HTMLElement | null>(null);
-const datatableRef = ref<{ dt: any } | null>(null);
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const datatableRef = ref<{ dt: Api<any> } | null>(null);
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 let dtInstance: Api<any> | null = null;
 let resizeObserver: ResizeObserver | null = null;
 
@@ -113,6 +119,13 @@ const tableOptions = computed<DataTableOptions>(() => ({
   deferRender: true,
   ...props.options,
 }));
+
+// DataTables.vue3 mengimprops kolom dan opsi dengan tipe yang sangat longgar,
+// sehingga perlu cast ke any. Dibatasi hanya di sini.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const tableColumnsForDT = computed(() => internalColumns.value as any);
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const tableOptionsForDT = computed(() => tableOptions.value as unknown as any);
 
 // ===================================================
 //  Init
@@ -196,7 +209,10 @@ watch(
       dtInstance.responsive?.recalc();
     }
   },
-  { deep: false },
+  // deep: true agar perubahan nested data (mis. data[0].name = 'X')
+  // juga memicu redraw. Imbas lebih sedikit performa pada dataset sangat besar,
+  // namun perilaku lebih intuitif dan benar.
+  { deep: true },
 );
 
 // ===================================================
@@ -204,6 +220,7 @@ watch(
 // ===================================================
 defineExpose({
   /** Dapatkan DataTables instance untuk akses API langsung */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   getInstance: (): Api<any> | null => dtInstance,
   /** Reload data secara manual (server-side ajax atau client-side data) */
   reload: async () => {
@@ -269,9 +286,9 @@ onBeforeUnmount(() => {
       v-if="isMounted"
       ref="datatableRef"
       :class="['table', 'table-hover', 'table-bordered', 'table-sm', 'w-100', tableClass]"
-      :columns="internalColumns as any"
+      :columns="tableColumnsForDT"
       :data="internalData"
-      :options="tableOptions as unknown as any"
+      :options="tableOptionsForDT"
     >
       <slot />
     </DataTableComponent>
