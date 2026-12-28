@@ -7,8 +7,7 @@
     "vite.lib.config.ts"
   ],
   "exclude": [
-    "src/**/__tests__/*",
-    "src/nuxt.ts"
+    "src/**/__tests__/*"
   ],
   "compilerOptions": {
     "noUncheckedIndexedAccess": true,
